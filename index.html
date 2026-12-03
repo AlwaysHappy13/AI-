@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 鉴伪实验室 // AI FORGERY DETECTOR</title>
+  <meta name="description" content="浏览器端可训练的 AI 图片鉴伪系统：上传真人与 AI 生成图片训练模型，实时查看 FMR / FNMR 与鉴伪依据。">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="grid-floor" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="返回顶部">
+      <span class="brand-mark">AI</span>
+      <span class="brand-text">_// FORGERY_DETECTOR</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#home">HOME</a>
+      <a href="#intro">原理</a>
+      <a href="#lab">实验室</a>
+      <a href="#detect">检测</a>
+    </nav>
+    <div class="status-chip"><span class="dot"></span> MODEL STANDBY</div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="bracket">[</span> AI SECURITY MODULE <span class="bracket">]</span></p>
+        <h1 class="glitch" data-text="AI 鉴伪">AI 鉴伪</h1>
+        <h2 class="hero-role">DEEPFAKE DETECTION <span class="slash">//</span> LIVE TRAINING</h2>
+        <p class="hero-desc">
+          在生成式 AI 泛滥的时代，眼见不再为实。这是一个运行在浏览器里的<strong>可训练鉴伪系统</strong>——
+          喂给它真人图片与 AI 生成图片，它会学习区分两者的依据，并实时展示误判率（FMR / FNMR）。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#lab">进入训练实验室 <span>→</span></a>
+          <a class="btn btn-ghost" href="#intro">了解原理 <span>↗</span></a>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-item"><span class="meta-label">ENGINE</span><span class="meta-value">PURE JS / NO DEP</span></div>
+          <div class="meta-item"><span class="meta-label">PRIVACY</span><span class="meta-value accent">100% LOCAL</span></div>
+        </div>
+      </div>
+      <div class="hero-console" aria-label="终端信息面板">
+        <div class="console-bar">
+          <span class="console-dots"><i></i><i></i><i></i></span>
+          <span class="console-title">detector@local:~</span>
+          <span class="console-badge">SECURE</span>
+        </div>
+        <div class="console-body">
+          <pre id="terminal-output" aria-live="polite"></pre>
+          <div class="console-line"><span class="prompt">&gt;</span><span class="cursor"></span></div>
+        </div>
+        <div class="console-footer">
+          <span>MODEL_LOAD</span>
+          <div class="meter"><i></i></div>
+          <span class="pink" id="model-status-pct">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTRO -->
+    <section class="section" id="intro">
+      <div class="section-head">
+        <span class="section-index">01 //</span>
+        <h2>鉴伪原理 <span class="en">HOW IT WORKS</span></h2>
+      </div>
+
+      <div class="intro-grid">
+        <article class="info-card reveal">
+          <span class="card-tag">THREAT</span>
+          <h3>为什么需要鉴伪</h3>
+          <p>AI 生成的图像越来越逼真，被用于伪造新闻、冒充身份、制造虚假证据。鉴伪技术通过分析图像中人眼难以察觉的统计痕迹，判断图片是否由 AI 生成。</p>
+        </article>
+        <article class="info-card reveal">
+          <span class="card-tag pink">FEATURE</span>
+          <h3>提取图像特征</h3>
+          <p>系统从每张图片中提取多维特征：亮度分布、颜色相关性、边缘密度、局部噪声模式等。AI 生成图在这些统计量上往往与真实照片存在细微但系统性的差异。</p>
+        </article>
+        <article class="info-card reveal">
+          <span class="card-tag yellow">MODEL</span>
+          <h3>训练分类器</h3>
+          <p>采用逻辑回归模型，通过梯度下降不断学习特征权重。每次你喂入新数据，模型都会重新训练、更新它的"鉴伪依据"，并同步刷新各项指标。</p>
+        </article>
+      </div>
+
+      <div class="metric-explain reveal">
+        <div class="metric-col">
+          <span class="metric-code">FMR</span>
+          <div>
+            <h4>错误接受率 / False Match Rate</h4>
+            <p>把 <strong>AI 生成图</strong> 误判为真人图的比例。FMR 越低，说明系统越不会"放过"假图。</p>
+          </div>
+        </div>
+        <div class="metric-col">
+          <span class="metric-code pink">FNMR</span>
+          <div>
+            <h4>错误拒绝率 / False Non-Match Rate</h4>
+            <p>把 <strong>真人图</strong> 误判为 AI 图的比例。FNMR 越低，说明系统越不会"冤枉"真图。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAB -->
+    <section class="section lab" id="lab">
+      <div class="section-head">
+        <span class="section-index">02 //</span>
+        <h2>训练实验室 <span class="en">TRAINING LAB</span></h2>
+        <span class="repo-source" id="engine-badge">ENGINE // READY</span>
+      </div>
+      <p class="section-lead">上传两组图片 → 提取特征 → 训练模型 → 观察指标与鉴伪依据的实时变化。</p>
+
+      <div class="lab-grid">
+        <!-- 数据上传 -->
+        <div class="panel upload-panel reveal">
+          <div class="panel-head"><span>01</span> 喂入数据 <small>FEED DATA</small></div>
+          <div class="upload-row">
+            <label class="upload-box real" for="real-input">
+              <input type="file" id="real-input" accept="image/*" multiple hidden>
+              <span class="upload-icon">＋</span>
+              <strong>真人图片</strong>
+              <small>REAL / 点击或拖入</small>
+              <span class="count" id="real-count">0 张</span>
+            </label>
+            <label class="upload-box fake" for="fake-input">
+              <input type="file" id="fake-input" accept="image/*" multiple hidden>
+              <span class="upload-icon">＋</span>
+              <strong>AI 生成图</strong>
+              <small>FAKE / 点击或拖入</small>
+              <span class="count" id="fake-count">0 张</span>
+            </label>
+          </div>
+          <div class="thumb-strip" id="thumb-strip" aria-live="polite"></div>
+          <div class="dataset-hint" id="dataset-hint">提示：至少需要两类各 1 张图片才能训练。更多样本效果更好。</div>
+          <div class="dataset-actions">
+            <button class="btn-mini" id="load-demo" type="button">载入内置示例数据</button>
+            <button class="btn-mini ghost" id="clear-data" type="button">清空数据</button>
+          </div>
+        </div>
+
+        <!-- 训练控制 -->
+        <div class="panel train-panel reveal">
+          <div class="panel-head"><span>02</span> 训练模型 <small>TRAIN MODEL</small></div>
+          <div class="train-config">
+            <label class="field">
+              <span>学习率 η</span>
+              <input type="range" id="lr" min="0.01" max="0.5" step="0.01" value="0.1">
+              <b id="lr-val">0.10</b>
+            </label>
+            <label class="field">
+              <span>训练轮数</span>
+              <input type="range" id="epochs" min="50" max="1500" step="50" value="500">
+              <b id="epochs-val">500</b>
+            </label>
+            <label class="field">
+              <span>验证集比例</span>
+              <input type="range" id="val-ratio" min="10" max="40" step="5" value="25">
+              <b id="val-ratio-val">25%</b>
+            </label>
+          </div>
+          <button class="btn btn-primary train-btn" id="train-btn" type="button" disabled>
+            开始训练 <span>→</span>
+          </button>
+          <div class="train-progress" id="train-progress" hidden>
+            <div class="progress-bar"><i id="progress-fill"></i></div>
+            <span id="progress-text">训练中...</span>
+          </div>
+          <div class="train-log" id="train-log" aria-live="polite">等待数据输入...</div>
+        </div>
+
+        <!-- 指标 -->
+        <div class="panel metrics-panel reveal">
+          <div class="panel-head"><span>03</span> 实时指标 <small>METRICS</small></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label">FMR <small>误接受</small></span>
+              <strong class="metric-value" id="fmr">--</strong>
+              <div class="metric-bar"><i id="fmr-bar"></i></div>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label pink">FNMR <small>误拒绝</small></span>
+              <strong class="metric-value pink" id="fnmr">--</strong>
+              <div class="metric-bar"><i id="fnmr-bar"></i></div>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label yellow">ACC <small>准确率</small></span>
+              <strong class="metric-value yellow" id="acc">--</strong>
+              <div class="metric-bar"><i id="acc-bar"></i></div>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">EER <small>等错率</small></span>
+              <strong class="metric-value" id="eer">--</strong>
+              <div class="metric-bar"><i id="eer-bar"></i></div>
+            </div>
+          </div>
+          <div class="dataset-stat" id="dataset-stat">训练集 0 / 验证集 0</div>
+        </div>
+      </div>
+
+      <!-- 可视化 -->
+      <div class="viz-grid">
+        <div class="panel viz-panel reveal">
+          <div class="panel-head"><span>04</span> 鉴伪依据 <small>FEATURE WEIGHTS</small></div>
+          <p class="viz-desc">模型学到的特征权重——正值倾向判为真人或AI，绝对值越大代表该特征越关键。每次训练后自动更新。</p>
+          <div class="weights-chart" id="weights-chart">
+            <div class="empty-state">训练后显示特征权重</div>
+          </div>
+        </div>
+        <div class="panel viz-panel reveal">
+          <div class="panel-head"><span>05</span> 训练曲线 <small>LOSS CURVE</small></div>
+          <p class="viz-desc">损失函数随训练轮数的下降过程。曲线越平稳收敛，模型越稳定。</p>
+          <canvas id="loss-canvas" width="600" height="260"></canvas>
+          <div class="empty-state" id="loss-empty">训练后显示损失曲线</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETECT -->
+    <section class="section detect" id="detect">
+      <div class="section-head">
+        <span class="section-index">03 //</span>
+        <h2>单图检测 <span class="en">SINGLE IMAGE TEST</span></h2>
+      </div>
+      <p class="section-lead">用训练好的模型检测任意图片。所有计算都在你的浏览器本地完成，图片不会上传。</p>
+      <div class="detect-grid">
+        <div class="panel detect-panel reveal">
+          <label class="detect-drop" for="detect-input">
+            <input type="file" id="detect-input" accept="image/*" hidden>
+            <span class="detect-icon">◎</span>
+            <strong>点击选择一张图片</strong>
+            <small>或拖拽到此处</small>
+          </label>
+          <img id="detect-preview" alt="待检测图片预览" hidden>
+        </div>
+        <div class="panel result-panel reveal">
+          <div class="panel-head"><span>RESULT</span> 检测结果</div>
+          <div class="result-verdict" id="verdict">等待图片...</div>
+          <div class="result-score">
+            <span>AI 生成概率</span>
+            <strong id="ai-prob">--</strong>
+            <div class="score-bar"><i id="score-fill"></i></div>
+          </div>
+          <p class="result-note" id="result-note">请先到实验室训练模型，然后上传图片检测。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> AlwaysHappy13</span>
+    <span class="footer-glitch" data-text="LOCAL-ONLY · NO DATA LEAVES BROWSER">LOCAL-ONLY · NO DATA LEAVES BROWSER</span>
+    <span>PURE JS // GRADIENT DESCENT</span>
+  </footer>
+
+  <script src="assets/js/features.js"></script>
+  <script src="assets/js/model.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
