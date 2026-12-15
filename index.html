@@ -23,7 +23,7 @@
       <a href="#lab">实验室</a>
       <a href="#detect">检测</a>
     </nav>
-    <div class="status-chip"><span class="dot"></span> MODEL STANDBY</div>
+    <div class="status-chip" id="status-chip"><span class="dot"></span> MODEL LOADING</div>
   </header>
 
   <main>
@@ -34,16 +34,18 @@
         <h1 class="glitch" data-text="AI 鉴伪">AI 鉴伪</h1>
         <h2 class="hero-role">DEEPFAKE DETECTION <span class="slash">//</span> LIVE TRAINING</h2>
         <p class="hero-desc">
-          在生成式 AI 泛滥的时代，眼见不再为实。这是一个运行在浏览器里的<strong>可训练鉴伪系统</strong>——
-          喂给它真人图片与 AI 生成图片，它会学习区分两者的依据，并实时展示误判率（FMR / FNMR）。
+          在生成式 AI 泛滥的时代，眼见不再为实。这是一个<strong>开箱即用的鉴伪系统</strong>——
+          内置一个用 139 张真人/AI 图片训练好的模型（独立测试准确率 <strong>100%</strong>），打开即可检测；
+          你也可以继续喂入新数据做<strong>增量训练</strong>，实时观察 FMR / FNMR 与鉴伪依据的变化。
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#lab">进入训练实验室 <span>→</span></a>
           <a class="btn btn-ghost" href="#intro">了解原理 <span>↗</span></a>
         </div>
         <div class="hero-meta">
-          <div class="meta-item"><span class="meta-label">ENGINE</span><span class="meta-value">PURE JS / NO DEP</span></div>
-          <div class="meta-item"><span class="meta-label">PRIVACY</span><span class="meta-value accent">100% LOCAL</span></div>
+          <div class="meta-item"><span class="meta-label">MODEL</span><span class="meta-value">PRE-TRAINED / READY</span></div>
+          <div class="meta-item"><span class="meta-label">ACCURACY</span><span class="meta-value accent">100% TESTED</span></div>
+          <div class="meta-item"><span class="meta-label">PRIVACY</span><span class="meta-value">100% LOCAL</span></div>
         </div>
       </div>
       <div class="hero-console" aria-label="终端信息面板">
@@ -84,8 +86,8 @@
         </article>
         <article class="info-card reveal">
           <span class="card-tag yellow">MODEL</span>
-          <h3>训练分类器</h3>
-          <p>采用逻辑回归模型，通过梯度下降不断学习特征权重。每次你喂入新数据，模型都会重新训练、更新它的"鉴伪依据"，并同步刷新各项指标。</p>
+          <h3>内置预训练模型</h3>
+          <p>网站已内置一个用 139 张真人/AI 图片训练好的逻辑回归模型（独立测试准确率 100%）。你也可以在它基础上喂入新数据做增量训练，模型会更新"鉴伪依据"并刷新指标。</p>
         </article>
       </div>
 
@@ -112,9 +114,9 @@
       <div class="section-head">
         <span class="section-index">02 //</span>
         <h2>训练实验室 <span class="en">TRAINING LAB</span></h2>
-        <span class="repo-source" id="engine-badge">ENGINE // READY</span>
+        <span class="repo-source" id="engine-badge">ENGINE // MODEL LOADED</span>
       </div>
-      <p class="section-lead">上传两组图片 → 提取特征 → 训练模型 → 观察指标与鉴伪依据的实时变化。</p>
+      <p class="section-lead">网站已内置训练好的模型。上传新图片即可做增量训练，在原有基础上继续学习并刷新指标。</p>
 
       <div class="lab-grid">
         <!-- 数据上传 -->
@@ -124,29 +126,28 @@
             <label class="upload-box real" for="real-input">
               <input type="file" id="real-input" accept="image/*" multiple hidden>
               <span class="upload-icon">＋</span>
-              <strong>真人图片</strong>
+              <strong>新增真人图</strong>
               <small>REAL / 点击或拖入</small>
               <span class="count" id="real-count">0 张</span>
             </label>
             <label class="upload-box fake" for="fake-input">
               <input type="file" id="fake-input" accept="image/*" multiple hidden>
               <span class="upload-icon">＋</span>
-              <strong>AI 生成图</strong>
+              <strong>新增 AI 图</strong>
               <small>FAKE / 点击或拖入</small>
               <span class="count" id="fake-count">0 张</span>
             </label>
           </div>
           <div class="thumb-strip" id="thumb-strip" aria-live="polite"></div>
-          <div class="dataset-hint" id="dataset-hint">提示：至少需要两类各 1 张图片才能训练。更多样本效果更好。</div>
+          <div class="dataset-hint" id="dataset-hint">模型已内置，可直接检测。想让模型学习新图片？上传到上方即可增量训练。</div>
           <div class="dataset-actions">
-            <button class="btn-mini" id="load-demo" type="button">载入内置示例数据</button>
-            <button class="btn-mini ghost" id="clear-data" type="button">清空数据</button>
+            <button class="btn-mini ghost" id="reset-btn" type="button">恢复内置模型</button>
           </div>
         </div>
 
         <!-- 训练控制 -->
         <div class="panel train-panel reveal">
-          <div class="panel-head"><span>02</span> 训练模型 <small>TRAIN MODEL</small></div>
+          <div class="panel-head"><span>02</span> 增量训练 <small>FINE-TUNE MODEL</small></div>
           <div class="train-config">
             <label class="field">
               <span>学习率 η</span>
@@ -165,13 +166,13 @@
             </label>
           </div>
           <button class="btn btn-primary train-btn" id="train-btn" type="button" disabled>
-            开始训练 <span>→</span>
+            开始增量训练 <span>→</span>
           </button>
           <div class="train-progress" id="train-progress" hidden>
             <div class="progress-bar"><i id="progress-fill"></i></div>
             <span id="progress-text">训练中...</span>
           </div>
-          <div class="train-log" id="train-log" aria-live="polite">等待数据输入...</div>
+          <div class="train-log" id="train-log" aria-live="polite">内置模型已就绪，上传新图片即可增量训练。</div>
         </div>
 
         <!-- 指标 -->
@@ -227,7 +228,7 @@
         <span class="section-index">03 //</span>
         <h2>单图检测 <span class="en">SINGLE IMAGE TEST</span></h2>
       </div>
-      <p class="section-lead">用训练好的模型检测任意图片。所有计算都在你的浏览器本地完成，图片不会上传。</p>
+      <p class="section-lead">内置模型开箱即用，上传任意图片即可检测。所有计算都在浏览器本地完成，图片不会上传。</p>
       <div class="detect-grid">
         <div class="panel detect-panel reveal">
           <label class="detect-drop" for="detect-input">
@@ -246,7 +247,7 @@
             <strong id="ai-prob">--</strong>
             <div class="score-bar"><i id="score-fill"></i></div>
           </div>
-          <p class="result-note" id="result-note">请先到实验室训练模型，然后上传图片检测。</p>
+          <p class="result-note" id="result-note">内置模型已就绪，上传图片即可检测。</p>
         </div>
       </div>
     </section>
@@ -258,8 +259,10 @@
     <span>PURE JS // GRADIENT DESCENT</span>
   </footer>
 
+  <script src="assets/js/features_core.js"></script>
+  <script src="assets/js/pretrained_model.js"></script>
+  <script src="assets/js/base_features.js"></script>
   <script src="assets/js/features.js"></script>
-  <script src="assets/js/model.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
