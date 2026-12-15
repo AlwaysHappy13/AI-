@@ -1,6 +1,6 @@
 /* ============================================================
  * app.js — AI 鉴伪实验室主控
- * 启动即加载预训练模型（139张图训练，独立测试 100%），打开即用。
+ * 启动即加载预训练模型（869张原图训练，独立测试 97.1%），打开即用。
  * 用户可上传新图片做增量训练，在内置基线数据上继续学习。
  * ============================================================ */
 (function () {
@@ -225,7 +225,7 @@
       state.model = model; state.metrics = metrics; state.incremental = true;
       renderMetrics(metrics, '增量训练 · 训练 ' + Xtr.length + ' / 验证 ' + Xva.length + ' · 阈值 ' + model.threshold.toFixed(2));
       renderWeights(model); drawLoss(model.lossHistory);
-      $('model-status-pct').textContent = '100%';
+      $('model-status-pct').textContent = pct(metrics.accuracy);
       $('train-log').textContent = '\n增量训练完成！验证准确率 ' + pct(metrics.accuracy) +
         '\nFMR ' + pct(metrics.fmr) + ' · FNMR ' + pct(metrics.fnmr) + ' · EER ' + pct(metrics.eer);
       term('[ OK ] 增量完成 · ACC ' + pct(metrics.accuracy), 'ok');
@@ -268,8 +268,8 @@
     var bootLines = [
       ['[ OK ] 初始化鉴伪引擎...', 'ok'],
       ['[ OK ] 加载统一特征提取器 (' + (window.FeatureExtractor.FEATURE_COUNT || 53) + '维)', 'ok'],
-      ['[ OK ] 载入预训练模型（139张图训练）...', 'ok'],
-      ['[ OK ] 独立测试准确率 100% · FMR 0% · FNMR 0%', 'ok'],
+      ['[ OK ] 载入预训练模型（869张原图训练）...', 'ok'],
+      ['[ OK ] 独立测试准确率 ' + (window.PRETRAINED_MODEL ? pct(window.PRETRAINED_MODEL.metrics.accuracy) : '--') + ' · 原图级隔离验证', 'ok'],
       ['[ OK ] 模型就绪，打开即可检测', 'ok']
     ];
     var i = 0;
@@ -283,7 +283,7 @@
       state.model = base; state.metrics = base.metrics;
       renderMetrics(base.metrics, '内置基线模型 · 独立测试准确率 ' + pct(base.metrics.accuracy) + ' · 阈值 ' + base.threshold.toFixed(2));
       renderWeights(base);
-      $('model-status-pct').textContent = '100%';
+      $('model-status-pct').textContent = pct(base.metrics.accuracy);
       if ($('engine-badge')) $('engine-badge').textContent = 'ENGINE // MODEL LOADED';
       if ($('status-chip')) $('status-chip').textContent = '● MODEL READY';
     }
