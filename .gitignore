@@ -1,0 +1,12 @@
+# 训练数据与测试图片（体积大，不部署到网站）
+training-data/
+training-test/
+
+# Node 依赖与临时配置（仅离线训练用）
+node_modules/
+package.json
+package-lock.json
+
+# 系统文件
+.DS_Store
+Thumbs.db
