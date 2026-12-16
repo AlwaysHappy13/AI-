@@ -35,7 +35,7 @@
         <h2 class="hero-role">DEEPFAKE DETECTION <span class="slash">//</span> LIVE TRAINING</h2>
         <p class="hero-desc">
           在生成式 AI 泛滥的时代，眼见不再为实。这是一个<strong>开箱即用的鉴伪系统</strong>——
-          内置一个用 869 张真人/AI 图片训练好的模型（独立测试准确率 <strong>97.1%</strong>），打开即可检测；
+          内置一个用 <strong>1.3 万张</strong>真人/AI 图片训练的<strong>卷积神经网络</strong>（独立测试准确率 <strong>99.85%</strong>），打开即可检测；
           你也可以继续喂入新数据做<strong>增量训练</strong>，实时观察 FMR / FNMR 与鉴伪依据的变化。
         </p>
         <div class="hero-actions">
@@ -43,8 +43,8 @@
           <a class="btn btn-ghost" href="#intro">了解原理 <span>↗</span></a>
         </div>
         <div class="hero-meta">
-          <div class="meta-item"><span class="meta-label">MODEL</span><span class="meta-value">PRE-TRAINED / READY</span></div>
-          <div class="meta-item"><span class="meta-label">ACCURACY</span><span class="meta-value accent">97.1% TESTED</span></div>
+          <div class="meta-item"><span class="meta-label">MODEL</span><span class="meta-value">CNN / PRE-TRAINED</span></div>
+          <div class="meta-item"><span class="meta-label">ACCURACY</span><span class="meta-value accent">99.85% TESTED</span></div>
           <div class="meta-item"><span class="meta-label">PRIVACY</span><span class="meta-value">100% LOCAL</span></div>
         </div>
       </div>
@@ -81,13 +81,13 @@
         </article>
         <article class="info-card reveal">
           <span class="card-tag pink">FEATURE</span>
-          <h3>提取图像特征</h3>
-          <p>系统从每张图片中提取多维特征：亮度分布、颜色相关性、边缘密度、局部噪声模式等。AI 生成图在这些统计量上往往与真实照片存在细微但系统性的差异。</p>
+          <h3>卷积网络自动学习特征</h3>
+          <p>卷积神经网络通过多层卷积与池化，自动从图像中学习纹理、频域伪影与噪声模式等判别性特征，无需人工设计特征。AI 生成图在这些统计痕迹上与真实照片存在细微但系统性的差异。</p>
         </article>
         <article class="info-card reveal">
           <span class="card-tag yellow">MODEL</span>
           <h3>内置预训练模型</h3>
-          <p>网站已内置一个用 869 张真人/AI 图片训练好的逻辑回归模型（原图级隔离独立测试准确率 97.1%，FMR 2.3% / FNMR 3.6%）。你也可以在它基础上喂入新数据做增量训练，模型会更新"鉴伪依据"并刷新指标。</p>
+          <p>网站已内置一个用 1.3 万张真人/AI 图片训练的卷积神经网络（4 层卷积 + 全局平均池化 + 分类头，约 9.8 万参数；身份级隔离独立测试准确率 99.85%，FMR 0.0% / FNMR 0.3%）。你也可以在它基础上喂入新数据做增量训练：主干冻结，只重训最后的分类头，模型会更新"鉴伪依据"并刷新指标。</p>
         </article>
       </div>
 
@@ -95,15 +95,15 @@
         <div class="metric-col">
           <span class="metric-code">FMR</span>
           <div>
-            <h4>错误接受率 / False Match Rate</h4>
-            <p>把 <strong>AI 生成图</strong> 误判为真人图的比例。FMR 越低，说明系统越不会"放过"假图。</p>
+            <h4>False Match Rate</h4>
+            <p><strong>真人图</strong>被误判为 AI 生成图的比例（误报）。FMR 越低，说明系统越不会"冤枉"真图。</p>
           </div>
         </div>
         <div class="metric-col">
           <span class="metric-code pink">FNMR</span>
           <div>
-            <h4>错误拒绝率 / False Non-Match Rate</h4>
-            <p>把 <strong>真人图</strong> 误判为 AI 图的比例。FNMR 越低，说明系统越不会"冤枉"真图。</p>
+            <h4>False Non-Match Rate</h4>
+            <p><strong>AI 生成图</strong>被误判为真人图的比例（漏检）。FNMR 越低，说明系统越不会"放过"假图。</p>
           </div>
         </div>
       </div>
@@ -116,7 +116,7 @@
         <h2>训练实验室 <span class="en">TRAINING LAB</span></h2>
         <span class="repo-source" id="engine-badge">ENGINE // MODEL LOADED</span>
       </div>
-      <p class="section-lead">网站已内置训练好的模型。上传新图片即可做增量训练，在原有基础上继续学习并刷新指标。</p>
+      <p class="section-lead">网站已内置训练好的 CNN。上传新图片即可做增量训练：卷积主干冻结，只重训最后的分类头，在原有基础上继续学习并刷新指标。</p>
 
       <div class="lab-grid">
         <!-- 数据上传 -->
@@ -208,9 +208,9 @@
       <div class="viz-grid">
         <div class="panel viz-panel reveal">
           <div class="panel-head"><span>04</span> 鉴伪依据 <small>FEATURE WEIGHTS</small></div>
-          <p class="viz-desc">模型学到的特征权重——正值倾向判为真人或AI，绝对值越大代表该特征越关键。每次训练后自动更新。</p>
+          <p class="viz-desc">CNN 分类头在 128 维嵌入上的权重——正值倾向判为 AI，绝对值越大代表该维度越关键。每次增量训练后自动更新。</p>
           <div class="weights-chart" id="weights-chart">
-            <div class="empty-state">训练后显示特征权重</div>
+            <div class="empty-state">加载模型后显示分类头权重</div>
           </div>
         </div>
         <div class="panel viz-panel reveal">
@@ -256,13 +256,12 @@
   <footer class="footer">
     <span>© <span id="year"></span> AlwaysHappy13</span>
     <span class="footer-glitch" data-text="LOCAL-ONLY · NO DATA LEAVES BROWSER">LOCAL-ONLY · NO DATA LEAVES BROWSER</span>
-    <span>PURE JS // GRADIENT DESCENT</span>
+    <span>PURE JS // CNN INFERENCE</span>
   </footer>
 
-  <script src="assets/js/features_core.js"></script>
-  <script src="assets/js/pretrained_model.js"></script>
-  <script src="assets/js/base_features.js"></script>
-  <script src="assets/js/features.js"></script>
+  <script src="assets/js/cnn_model.js"></script>
+  <script src="assets/js/cnn_infer.js"></script>
+  <script src="assets/js/cnn_head.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
